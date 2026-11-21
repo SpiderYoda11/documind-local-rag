@@ -1,0 +1,26 @@
+# --- Python / Backend ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# --- Bases de datos vectoriales e índices locales ---
+.rag_index/
+chroma_db/
+*.sqlite3
+*.gguf
+
+# --- C# / .NET / Avalonia UI ---
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# --- Entorno y Sistema Operativo ---
+.env
+.DS_Store
+Thumbs.db
