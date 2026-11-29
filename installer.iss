@@ -5,8 +5,11 @@ DefaultDirName={autopf}\DocuMind
 DefaultGroupName=DocuMind
 OutputDir=dist\installer
 OutputBaseFilename=DocuMind-Setup-v1.0.0
-Compression=lzma2/fast
+Compression=lzma2/ultra64
 SolidCompression=yes
+DiskSpanning=yes
+SlicesPerDisk=1
+DiskSliceSize=1500000000
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
