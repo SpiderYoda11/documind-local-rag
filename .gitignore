@@ -24,3 +24,24 @@ obj/
 .env
 .DS_Store
 Thumbs.db
+
+# Entornos virtuales y caché de Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Compilación de PyInstaller
+backend/build/
+backend/dist/
+backend/*.spec
+
+# Compilación y publicación de .NET / Avalonia
+frontend/**/bin/
+frontend/**/obj/
+
+# Paquetes finales e instaladores (se suben solo a GitHub Releases)
+dist/
+Output/
+
+# Bases de datos vectoriales locales
+.rag_index/
