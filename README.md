@@ -21,10 +21,6 @@
 
 Toda la tubería —desde el cálculo de *embeddings* vectoriales hasta la generación de respuestas en *streaming*— se ejecuta **100 % en local** sobre tu propia tarjeta gráfica, garantizando **privacidad total** y cero dependencia de APIs externas o suscripciones.
 
-<div align="center">
-  <img src="docs/screenshots/main-workspace.png" alt="Interfaz principal de DocuMind" width="900" />
-</div>
-
 ---
 
 ## 🚀 Características principales
@@ -32,7 +28,7 @@ Toda la tubería —desde el cálculo de *embeddings* vectoriales hasta la gener
 * **🔒 Privacidad absoluta (Offline-First):** Ningún archivo ni consulta abandona tu equipo.
 * **⚡ Indexación acelerada por GPU (CUDA + FP16):** Generación de *embeddings* multilingües (`intfloat/multilingual-e5-base`) en precisión media sobre GPUs NVIDIA RTX.
 * **🔄 Indexación incremental inteligente:** Cálculo de hashes SHA-256 por archivo para omitir documentos sin cambios y actualizar únicamente archivos nuevos o modificados.
-* **💬 Respuestas en tiempo real (SSE Streaming) con Markdown:** Recepción token a token desde modelos locales ejecutados en **LM Studio** (Gemma 4, Qwen 3 Coder, Llama, etc.) con renderizado enriquecido de listas, tablas y bloques de código.
+* **💬 Respuestas en tiempo real (SSE Streaming):** Recepción token a token desde modelos locales ejecutados en **LM Studio** (Gemma 4, Qwen 3 Coder, Llama, etc.).
 * **📑 Trazabilidad y citas exactas:** Cada respuesta incluye referencias al archivo y fragmento exacto, mostrando los extractos originales en un panel lateral dedicado.
 * **📦 Instalador autónomo para Windows:** Empaquetado como aplicación de escritorio con gestión automática del ciclo de vida del motor Python en segundo plano.
 
@@ -45,7 +41,7 @@ El proyecto sigue una arquitectura desacoplada cliente-servidor local con gesti�
 ```mermaid
 flowchart LR
     subgraph Desktop["Aplicación de Escritorio (C# / Avalonia UI)"]
-        UI["Interfaz MVVM<br/>(Chat Markdown + Panel de Fuentes)"]
+        UI["Interfaz MVVM<br/>(Chat + Panel de Fuentes)"]
         PM["BackendProcessManager<br/>(Ciclo de vida del motor)"]
         API_C["RagApiService<br/>(Cliente HTTP / SSE)"]
     end
@@ -74,7 +70,7 @@ flowchart LR
 
 | Capa | Tecnología | Propósito |
 | :--- | :--- | :--- |
-| **Frontend Desktop** | C# · .NET 11 · Avalonia UI (MVVM) | Interfaz nativa con efecto Mica/Fluent, Markdown y streaming asíncrono |
+| **Frontend Desktop** | C# · .NET 11 · Avalonia UI (MVVM) | Interfaz nativa con streaming asíncrono y gestión de estado reactivo |
 | **Backend & API** | Python 3.13 · FastAPI · Uvicorn | Orquestación RAG, validación Pydantic y emisión de eventos SSE |
 | **Embeddings & IA** | PyTorch (CUDA 12.8) · Sentence-Transformers | Vectorización semántica acelerada por hardware (`multilingual-e5-base`) |
 | **Base Vectorial** | ChromaDB (SQLite persistente) | Almacenamiento y búsqueda por similitud coseno en local |
@@ -100,14 +96,14 @@ flowchart LR
 
 #### 1. Configurar el backend en Python
 ```powershell
-git clone https://github.com/TU_USUARIO/documind-local-rag.git
+git clone [https://github.com/TU_USUARIO/documind-local-rag.git](https://github.com/TU_USUARIO/documind-local-rag.git)
 cd documind-local-rag
 
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
 pip install -r requirements.txt
-pip install torch --index-url "https://download.pytorch.org/whl/cu128"
+pip install torch --index-url "[https://download.pytorch.org/whl/cu128](https://download.pytorch.org/whl/cu128)"
 
 cd backend
 uvicorn app.main:app --reload --port 8000
@@ -138,8 +134,6 @@ documind-local-rag/
 │       ├── Services/       # Cliente SSE y gestor de procesos (BackendProcessManager)
 │       ├── ViewModels/     # Lógica MVVM y estado reactivo
 │       └── Views/          # Vistas XAML de Avalonia UI
-├── docs/
-│   └── screenshots/        # Capturas de pantalla de la interfaz
 ├── installer.iss           # Script de compilación para Inno Setup
 └── requirements.txt
 ```
