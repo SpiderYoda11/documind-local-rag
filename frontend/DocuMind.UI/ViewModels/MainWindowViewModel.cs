@@ -11,7 +11,7 @@ public partial class ChatMessage : ObservableObject
 {
     public string Role { get; init; } = "";
     [ObservableProperty] private string _content = "";
-    public bool IsUser => Role == "Usuario";
+    public bool IsUser => Role.Equals("Usuario", StringComparison.OrdinalIgnoreCase) || Role.Equals("User", StringComparison.OrdinalIgnoreCase);
 }
 
 public partial class MainWindowViewModel : ViewModelBase

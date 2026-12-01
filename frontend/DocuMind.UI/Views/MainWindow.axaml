@@ -1,94 +1,241 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:DocuMind.UI.ViewModels"
+        xmlns:md="clr-namespace:Markdown.Avalonia;assembly=Markdown.Avalonia"
         x:Class="DocuMind.UI.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="DocuMind — Local RAG Workspace"
-        Width="1200" Height="760"
-        MinWidth="900" MinHeight="600"
-        Background="#121418">
+        Width="1280" Height="800"
+        MinWidth="960" MinHeight="640"
+        TransparencyLevelHint="Mica"
+        Background="#0F1117"
+        ExtendClientAreaToDecorationsHint="False">
 
-    <Grid ColumnDefinitions="270, *, 310">
+    <Window.Styles>
+        <!-- Estilo hover suave para tarjetas de fuentes -->
+        <Style Selector="Border.source-card">
+            <Setter Property="Background" Value="#161922"/>
+            <Setter Property="BorderBrush" Value="#252A37"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15"/>
+                    <BrushTransition Property="Background" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.source-card:pointerover">
+            <Setter Property="Background" Value="#1C202B"/>
+            <Setter Property="BorderBrush" Value="#3B82F6"/>
+        </Style>
+
+        <!-- Estilo de botones principales -->
+        <Style Selector="Button.primary-btn">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.primary-btn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1D4ED8"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="280, *, 330">
+
         <!-- PANEL IZQUIERDO: Espacio de Trabajo y Estado -->
-        <Border Grid.Column="0" Background="#181B20" BorderBrush="#262A32" BorderThickness="0,0,1,0" Padding="18">
+        <Border Grid.Column="0" Background="#13161F" BorderBrush="#222634" BorderThickness="0,0,1,0" Padding="20">
             <DockPanel LastChildFill="False">
-                <TextBlock DockPanel.Dock="Top" Text="DocuMind" FontSize="22" FontWeight="Bold" Foreground="#F3F4F6"/>
-                <TextBlock DockPanel.Dock="Top" Text="100% Local RAG Assistant" FontSize="12" Foreground="#9CA3AF" Margin="0,2,0,20"/>
 
-                <Button DockPanel.Dock="Top" Content="Seleccionar carpeta..." Click="OnSelectFolderClick"
+                <!-- Cabecera de marca -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,4">
+                    <Border Width="34" Height="34" CornerRadius="9" Background="#1E3A8A" BorderBrush="#3B82F6" BorderThickness="1">
+                        <TextBlock Text="DM" FontWeight="Bold" FontSize="14" Foreground="#93C5FD"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="DocuMind" FontSize="20" FontWeight="Bold" Foreground="#F9FAFB"/>
+                        <TextBlock Text="100% Local RAG · CUDA" FontSize="11" Foreground="#60A5FA" FontWeight="Medium"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Top"
+                           Text="Consulta tu código y documentación privada sin conexión a la nube."
+                           FontSize="12" Foreground="#9CA3AF" TextWrapping="Wrap" Margin="0,8,0,20"/>
+
+                <!-- Botón de acción principal -->
+                <Button DockPanel.Dock="Top" Classes="primary-btn"
+                        Click="OnSelectFolderClick"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                        Background="#2563EB" Foreground="White" Padding="10,8" CornerRadius="6"
-                        IsEnabled="{Binding !IsBusy}"/>
+                        Padding="12,10" IsEnabled="{Binding !IsBusy}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="📁" FontSize="14"/>
+                        <TextBlock Text="Seleccionar carpeta..." VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
 
-                <TextBlock DockPanel.Dock="Top" Text="CARPETA ACTIVA" FontSize="11" FontWeight="SemiBold"
-                           Foreground="#6B7280" Margin="0,20,0,6"/>
-                <Border DockPanel.Dock="Top" Background="#121418" CornerRadius="6" Padding="10">
-                    <TextBlock Text="{Binding WorkspacePath, FallbackValue='Ninguna carpeta seleccionada'}"
-                               TextWrapping="Wrap" FontSize="12" Foreground="#D1D5DB"/>
+                <!-- Tarjeta de carpeta activa -->
+                <TextBlock DockPanel.Dock="Top" Text="ESPACIO DE TRABAJO ACTIVO" FontSize="10" FontWeight="Bold"
+                           LetterSpacing="0.8" Foreground="#6B7280" Margin="0,24,0,8"/>
+                <Border DockPanel.Dock="Top" Background="#0F1117" BorderBrush="#222634" BorderThickness="1"
+                        CornerRadius="8" Padding="12">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Ruta indexada:" FontSize="11" Foreground="#6B7280"/>
+                        <TextBlock Text="{Binding WorkspacePath, FallbackValue='Ninguna carpeta seleccionada'}"
+                                   TextWrapping="Wrap" FontSize="12" FontFamily="Consolas, Cascadia Code, monospace"
+                                   Foreground="#D1D5DB"/>
+                    </StackPanel>
                 </Border>
 
-                <!-- Estado inferior -->
-                <StackPanel DockPanel.Dock="Bottom" Spacing="8">
-                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="4"/>
-                    <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" FontSize="12" Foreground="#10B981"/>
-                    <Button Content="Comprobar estado" Command="{Binding RefreshHealthCommand}"
+                <!-- Panel inferior de estado -->
+                <StackPanel DockPanel.Dock="Bottom" Spacing="10">
+                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}"
+                                 Height="3" CornerRadius="2" Foreground="#3B82F6"/>
+
+                    <!-- Píldora de estado -->
+                    <Border Background="#161922" BorderBrush="#252A37" BorderThickness="1"
+                            CornerRadius="8" Padding="10,8">
+                        <Grid ColumnDefinitions="Auto, *">
+                            <Ellipse Grid.Column="0" Width="8" Height="8" Fill="#10B981"
+                                     VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Grid.Column="1" Text="{Binding StatusText}" TextWrapping="Wrap"
+                                       FontSize="12" Foreground="#D1D5DB" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <Button Content="Comprobar conexión del motor" Command="{Binding RefreshHealthCommand}"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                            Background="#262A32" Foreground="#E5E7EB" Padding="8,6" CornerRadius="6"/>
+                            Background="#1E222D" Foreground="#E5E7EB" BorderBrush="#2D3343" BorderThickness="1"
+                            Padding="10,8" CornerRadius="8" FontSize="12"/>
                 </StackPanel>
             </DockPanel>
         </Border>
 
-        <!-- PANEL CENTRAL: Chat -->
-        <Grid Grid.Column="1" RowDefinitions="*, Auto" Margin="20">
-            <ScrollViewer Grid.Row="0" Margin="0,0,0,14">
+        <!-- PANEL CENTRAL: Conversación -->
+        <Grid Grid.Column="1" RowDefinitions="Auto, *, Auto">
+
+            <!-- Barra superior sutil del chat -->
+            <Border Grid.Row="0" Background="#13161F" BorderBrush="#222634" BorderThickness="0,0,0,1" Padding="24,14">
+                <Grid ColumnDefinitions="*, Auto">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Asistente de Documentación" FontSize="15" FontWeight="SemiBold" Foreground="#F3F4F6"/>
+                        <TextBlock Text="Respuestas fundamentadas en tus archivos locales con trazabilidad" FontSize="12" Foreground="#6B7280"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Background="#1E222D" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
+                        <TextBlock Text="Local LLM · OpenAI API" FontSize="11" Foreground="#9CA3AF"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Historial de mensajes -->
+            <ScrollViewer Grid.Row="1" Padding="24,20">
                 <ItemsControl ItemsSource="{Binding Messages}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="#181B20" BorderBrush="#262A32" BorderThickness="1"
-                                    CornerRadius="8" Padding="14" Margin="0,0,0,10">
-                                <StackPanel Spacing="6">
-                                    <TextBlock Text="{Binding Role}" FontWeight="Bold" FontSize="12" Foreground="#60A5FA"/>
-                                    <TextBlock Text="{Binding Content}" TextWrapping="Wrap" FontSize="14"
-                                               Foreground="#F3F4F6" LineHeight="21"/>
-                                </StackPanel>
-                            </Border>
+                            <Grid Margin="0,0,0,16">
+
+                                <!-- BURBUJA DEL USUARIO (Alineada a la derecha) -->
+                                <Border IsVisible="{Binding IsUser}"
+                                        HorizontalAlignment="Right"
+                                        MaxWidth="640"
+                                        Background="#1E3A8A"
+                                        BorderBrush="#2563EB"
+                                        BorderThickness="1"
+                                        CornerRadius="14,14,4,14"
+                                        Padding="16,12">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="Tú" FontWeight="SemiBold" FontSize="11"
+                                                   Foreground="#93C5FD" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="{Binding Content}" TextWrapping="Wrap"
+                                                   FontSize="14" Foreground="#F9FAFB" LineHeight="21"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- BURBUJA DE DOCUMIND (Alineada a la izquierda con Markdown) -->
+                                <Border IsVisible="{Binding !IsUser}"
+                                        HorizontalAlignment="Stretch"
+                                        Background="#161922"
+                                        BorderBrush="#252A37"
+                                        BorderThickness="1"
+                                        CornerRadius="14,14,14,4"
+                                        Padding="18,14"
+                                        TextElement.Foreground="#E5E7EB">
+                                    <StackPanel Spacing="8">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border Background="#1E293B" CornerRadius="5" Padding="6,2">
+                                                <TextBlock Text="DOCUMIND" FontWeight="Bold" FontSize="10"
+                                                           LetterSpacing="0.6" Foreground="#60A5FA"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <md:MarkdownScrollViewer Markdown="{Binding Content}"/>
+                                    </StackPanel>
+                                </Border>
+
+                            </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
 
-            <Grid Grid.Row="1" ColumnDefinitions="*, Auto">
-                <TextBox Grid.Column="0" Text="{Binding CurrentQuestion}"
-                         PlaceholderText="Pregunta algo sobre tu código o documentación..."
-                         Background="#181B20" Foreground="White" BorderBrush="#374151"
-                         Padding="12,10" CornerRadius="6" Margin="0,0,10,0"
-                         IsEnabled="{Binding !IsBusy}">
-                    <TextBox.KeyBindings>
-                        <KeyBinding Gesture="Enter" Command="{Binding SendQuestionCommand}"/>
-                    </TextBox.KeyBindings>
-                </TextBox>
-                <Button Grid.Column="1" Content="Enviar" Command="{Binding SendQuestionCommand}"
-                        Background="#2563EB" Foreground="White" Padding="18,10" CornerRadius="6"
-                        IsEnabled="{Binding !IsBusy}"/>
-            </Grid>
+            <!-- Caja de entrada inferior -->
+            <Border Grid.Row="2" Background="#13161F" BorderBrush="#222634" BorderThickness="0,1,0,0" Padding="24,16">
+                <Grid ColumnDefinitions="*, Auto">
+                    <TextBox Grid.Column="0" Text="{Binding CurrentQuestion}"
+                             PlaceholderText="Escribe una pregunta sobre tus archivos o código..."
+                             Background="#0F1117" Foreground="#F9FAFB" BorderBrush="#2D3343"
+                             Padding="14,12" CornerRadius="10" FontSize="14" Margin="0,0,12,0"
+                             IsEnabled="{Binding !IsBusy}">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding SendQuestionCommand}"/>
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                    <Button Grid.Column="1" Classes="primary-btn"
+                            Content="Enviar" Command="{Binding SendQuestionCommand}"
+                            Padding="22,12" FontSize="14"
+                            IsEnabled="{Binding !IsBusy}"/>
+                </Grid>
+            </Border>
         </Grid>
 
         <!-- PANEL DERECHO: Fuentes Citadas -->
-        <Border Grid.Column="2" Background="#181B20" BorderBrush="#262A32" BorderThickness="1,0,0,0" Padding="18">
+        <Border Grid.Column="2" Background="#13161F" BorderBrush="#222634" BorderThickness="1,0,0,0" Padding="20">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="FUENTES CITADAS" FontSize="12" FontWeight="Bold"
-                           Foreground="#9CA3AF" Margin="0,0,0,12"/>
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                    <TextBlock Text="FUENTES CITADAS" FontSize="11" FontWeight="Bold"
+                               LetterSpacing="0.8" Foreground="#9CA3AF"/>
+                    <TextBlock Text="Fragmentos recuperados por similitud" FontSize="11"
+                               Foreground="#6B7280" Margin="0,2,0,0"/>
+                </StackPanel>
+
                 <ScrollViewer>
                     <ItemsControl ItemsSource="{Binding CurrentSources}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#121418" BorderBrush="#262A32" BorderThickness="1"
-                                        CornerRadius="6" Padding="10" Margin="0,0,0,8">
-                                    <StackPanel Spacing="4">
-                                        <TextBlock Text="{Binding Source}" FontWeight="SemiBold" FontSize="12"
-                                                   Foreground="#34D399" TextWrapping="Wrap"/>
-                                        <TextBlock Text="{Binding Text}" MaxLines="5" TextTrimming="CharacterEllipsis"
-                                                   FontSize="11" Foreground="#9CA3AF"/>
+                                <Border Classes="source-card" Margin="0,0,0,10">
+                                    <StackPanel Spacing="8">
+                                        <!-- Cabecera del archivo y número de chunk -->
+                                        <Grid ColumnDefinitions="*, Auto">
+                                            <TextBlock Grid.Column="0" Text="{Binding Source}"
+                                                       FontWeight="SemiBold" FontSize="12"
+                                                       Foreground="#34D399" TextWrapping="Wrap"
+                                                       Margin="0,0,6,0"/>
+                                            <Border Grid.Column="1" Background="#064E3B" CornerRadius="4"
+                                                    Padding="6,2" VerticalAlignment="Top">
+                                                <TextBlock Text="{Binding Chunk, StringFormat='#{0}'}"
+                                                           FontSize="10" FontWeight="Bold" Foreground="#6EE7B7"/>
+                                            </Border>
+                                        </Grid>
+
+                                        <!-- Extracto del fragmento -->
+                                        <Border Background="#0F1117" CornerRadius="6" Padding="8">
+                                            <TextBlock Text="{Binding Text}" MaxLines="6"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       FontSize="11" LineHeight="16"
+                                                       FontFamily="Consolas, Cascadia Code, monospace"
+                                                       Foreground="#9CA3AF"/>
+                                        </Border>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -97,5 +244,6 @@
                 </ScrollViewer>
             </DockPanel>
         </Border>
+
     </Grid>
 </Window>
